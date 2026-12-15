@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daniel Olusodo — Systems & Full-Stack Engineer</title>
+    <meta name="description" content="Portfolio of Daniel Olusodo — 400L Computer Engineering student building full-stack web systems, AI-assisted escrow tooling, and hardware-aware software.">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -13,10 +14,10 @@
                     colors: {
                         accent: '#22c55e',
                         surface: {
-                            950: '#070a0f',
-                            900: '#0c1118',
-                            850: '#121923',
-                            800: '#182230',
+                            950: '#05080c',
+                            900: '#0a0f16',
+                            850: '#101722',
+                            800: '#16202e',
                         }
                     }
                 }
@@ -24,48 +25,79 @@
         }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --mouse-x: 50%;
+            --mouse-y: 50%;
+        }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #070a0f;
+            background-color: #05080c;
             color: #e5e7eb;
             overflow-x: hidden;
         }
         .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
 
-        /* Top scroll indicator */
+        /* Subtle engineering dot-grid backdrop */
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Scroll meter */
         #scroll-meter {
             transform-origin: left center;
             transform: scaleX(0);
             will-change: transform;
         }
 
-        /* Directional motion primitives */
+        /* Cursor spotlight card */
+        .spotlight-card {
+            position: relative;
+            background: rgba(16, 23, 34, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                520px circle at var(--card-x, -200px) var(--card-y, -200px),
+                rgba(34, 197, 94, 0.11),
+                transparent 45%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-card:hover {
+            border-color: rgba(34, 197, 94, 0.42);
+        }
+
+        /* Directional entrance choreography */
         .motion-item {
             opacity: 0;
             transition:
-                opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+                opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
             will-change: opacity, transform;
         }
-        .from-left { transform: translateX(-48px); }
-        .from-right { transform: translateX(48px); }
-        .from-top { transform: translateY(-36px); }
-        .from-bottom { transform: translateY(36px); }
-
+        .from-left { transform: translate3d(-44px, 0, 0); }
+        .from-right { transform: translate3d(44px, 0, 0); }
+        .from-top { transform: translate3d(0, -32px, 0); }
+        .from-bottom { transform: translate3d(0, 32px, 0); }
         .motion-item.is-in {
             opacity: 1;
             transform: translate3d(0, 0, 0);
         }
 
-        /* Optional exit glide when scrolled well past */
-        .motion-item.is-exited-up {
-            opacity: 0.25;
-            transform: translate3d(0, -18px, 0);
-        }
-
-        /* Continuous horizontal telemetry/stack stream */
+        /* Horizontal telemetry rail */
         @keyframes streamLeft {
             0% { transform: translate3d(0, 0, 0); }
             100% { transform: translate3d(-50%, 0, 0); }
@@ -73,25 +105,24 @@
         .stream-track {
             display: flex;
             width: max-content;
-            animation: streamLeft 28s linear infinite;
+            animation: streamLeft 32s linear infinite;
             will-change: transform;
         }
         .stream-wrap:hover .stream-track {
             animation-play-state: paused;
         }
 
-        .panel-card {
-            background: rgba(18, 25, 35, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+        /* Slide-over Architecture Drawer */
+        #arch-drawer-panel {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .panel-card:hover {
-            border-color: rgba(34, 197, 94, 0.45);
-            box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.75);
+        #arch-drawer.open #arch-drawer-panel {
+            transform: translateX(0);
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .motion-item, .motion-item.is-in, .motion-item.is-exited-up {
+            .motion-item, .motion-item.is-in {
                 opacity: 1 !important;
                 transform: none !important;
                 transition: none !important;
@@ -102,162 +133,208 @@
 </head>
 <body class="antialiased selection:bg-green-500 selection:text-black">
 
-    <!-- Scroll Progress Line -->
+    <!-- Top Progress Rail -->
     <div id="scroll-meter" class="fixed top-0 left-0 right-0 h-[2px] bg-green-400 z-50"></div>
 
-    <!-- Navigation -->
+    <!-- Top Navigation -->
     <header class="sticky top-0 z-40 bg-surface-950/85 backdrop-blur-md border-b border-white/10">
         <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
             <a href="#" class="flex items-center gap-3">
                 <span class="w-8 h-8 rounded-md bg-green-500 text-black font-bold text-sm flex items-center justify-center font-mono-tech">DO</span>
-                <span class="font-semibold tracking-tight text-white">Daniel Olusodo</span>
-                <span class="hidden sm:inline text-xs font-mono-tech text-gray-500">/ Lagos &amp; Ogbomoso</span>
+                <div class="leading-tight">
+                    <span class="font-semibold tracking-tight text-white block text-sm">Daniel Olusodo</span>
+                    <span class="text-[11px] font-mono-tech text-gray-500">400L Comp. Eng • NG</span>
+                </div>
             </a>
 
-            <nav class="hidden md:flex items-center gap-7 text-sm text-gray-400">
-                <a href="#work" class="hover:text-white transition">Selected Work</a>
-                <a href="#capabilities" class="hover:text-white transition">Stack &amp; Systems</a>
-                <a href="#background" class="hover:text-white transition">Background</a>
-                <a href="#contact" class="hover:text-white transition">Contact</a>
+            <nav class="hidden md:flex items-center gap-7 text-xs font-mono-tech text-gray-400">
+                <a href="#work" class="hover:text-white transition">01. WORK</a>
+                <a href="#sandbox" class="hover:text-white transition">02. LIVE SANDBOX</a>
+                <a href="#notes" class="hover:text-white transition">03. ARCHITECTURE</a>
+                <a href="#contact" class="hover:text-white transition">04. CONTACT</a>
             </nav>
 
-            <div class="flex items-center gap-3">
-                <button onclick="openCvModal()" class="px-3.5 py-1.5 rounded-md border border-white/15 bg-surface-850 hover:border-green-500/50 text-xs font-medium text-gray-200 transition">
+            <div class="flex items-center gap-2.5">
+                <button onclick="openCmdPalette()" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 bg-surface-900 hover:border-white/25 text-xs font-mono-tech text-gray-400 transition" title="Command Palette">
+                    <i class="fa-solid fa-terminal text-[10px] text-green-400"></i>
+                    <span>Menu</span>
+                    <kbd class="px-1.5 py-0.5 text-[10px] bg-surface-800 rounded text-gray-300">Ctrl K</kbd>
+                </button>
+                <button onclick="openCvModal()" class="px-3.5 py-1.5 rounded-md bg-green-500 hover:bg-green-400 text-black text-xs font-semibold transition">
                     CV (PDF)
                 </button>
-                <a href="https://github.com/Darnee297858" target="_blank" rel="noreferrer" aria-label="GitHub" class="w-8 h-8 rounded-md border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/25 transition">
-                    <i class="fa-brands fa-github text-sm"></i>
-                </a>
             </div>
         </div>
     </header>
 
-    <!-- Hero: Split Left/Right Motion -->
-    <section class="pt-16 pb-20 md:pt-24 md:pb-28 border-b border-white/10">
+    <!-- HERO SECTION -->
+    <section class="relative bg-grid-pattern pt-16 pb-20 md:pt-24 md:pb-28 border-b border-white/10">
         <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div class="lg:col-span-7 motion-item from-left is-in">
-                <p class="font-mono-tech text-xs uppercase tracking-widest text-green-400 mb-4">
-                    400L Computer Engineering • Full-Stack &amp; Systems
-                </p>
-                <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.08] mb-6">
-                    Building practical web software, data workflows, and hardware-aware systems.
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-green-500/30 bg-green-500/10 text-green-400 font-mono-tech text-xs mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+                    Open to SWE Internships &amp; Full-Stack Roles
+                </div>
+                <h1 class="text-4xl sm:text-5xl md:text-[3.5rem] font-extrabold tracking-tight text-white leading-[1.07] mb-6">
+                    Shipping resilient web systems, data engines, and hardware-aware software.
                 </h1>
                 <p class="text-base md:text-lg text-gray-400 leading-relaxed max-w-2xl mb-8">
-                    I’m Daniel Olusodo. I design and ship full-stack applications—from scope and milestone escrow tooling in Next.js, TypeScript, and PostgreSQL/pgvector to real-time dashboards, e-commerce interfaces, and embedded/CAD coursework.
+                    I’m <span class="text-white font-medium">Daniel Olusodo</span>—a 400-level Computer Engineering student building end-to-end products in Next.js, TypeScript, and PostgreSQL/pgvector, backed by systems training in C/C++, networks, and SolidWorks CAD.
                 </p>
-                <div class="flex flex-wrap items-center gap-3.5">
+
+                <!-- Key Engineering Metrics Bar -->
+                <div class="grid grid-cols-3 gap-4 max-w-lg mb-8 pt-6 border-t border-white/10">
+                    <div>
+                        <span class="block text-2xl font-bold text-white font-mono-tech">06</span>
+                        <span class="text-xs text-gray-400">Production Apps</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-white font-mono-tech">400L</span>
+                        <span class="text-xs text-gray-400">Computer Eng.</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-green-400 font-mono-tech">E2E</span>
+                        <span class="text-xs text-gray-400">DB → API → UI</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
                     <a href="#work" class="px-5 py-3 rounded-md bg-green-500 hover:bg-green-400 text-black font-semibold text-sm transition">
-                        View Shipped Projects (6)
+                        Explore Shipped Work
                     </a>
-                    <button onclick="openCvModal()" class="px-5 py-3 rounded-md border border-white/15 bg-surface-850 hover:bg-surface-800 text-white font-medium text-sm transition">
-                        Inspect Resume
+                    <button onclick="openArchitecture('driol-vault')" class="px-5 py-3 rounded-md border border-white/15 bg-surface-850 hover:bg-surface-800 text-white font-medium text-sm transition">
+                        Inspect DRIOL // VAULT Architecture
                     </button>
-                    <a href="mailto:danielolusodo74@gmail.com" class="px-4 py-3 text-sm text-gray-400 hover:text-white transition">
-                        danielolusodo74@gmail.com →
-                    </a>
+                    <button onclick="copyEmail(this)" class="px-4 py-3 rounded-md border border-white/10 text-xs font-mono-tech text-gray-400 hover:text-white transition">
+                        Copy Email
+                    </button>
                 </div>
             </div>
 
-            <div class="lg:col-span-5 motion-item from-right is-in" data-scroll-drift="-0.06">
-                <div class="panel-card rounded-xl p-3 max-w-sm mx-auto">
-                    <div class="aspect-[4/4.3] rounded-lg overflow-hidden bg-surface-900 border border-white/10">
+            <!-- Editorial Portrait + System Dossier Card -->
+            <div class="lg:col-span-5 motion-item from-right is-in" data-scroll-drift="-0.05">
+                <div class="spotlight-card rounded-xl p-3.5 max-w-sm mx-auto">
+                    <div class="aspect-[4/4.2] rounded-lg overflow-hidden bg-surface-900 border border-white/10">
                         <img
                             src="avatar.jpg"
                             alt="Daniel Olusodo"
                             class="w-full h-full object-cover object-top"
                         />
                     </div>
-                    <div class="pt-3 px-1 flex items-center justify-between text-xs font-mono-tech text-gray-400">
-                        <span>DANIEL_OLUSODO</span>
-                        <span class="text-green-400">B.Eng / B.Sc. 400L</span>
+                    <div class="pt-3.5 px-1 space-y-2 font-mono-tech text-xs">
+                        <div class="flex items-center justify-between text-white">
+                            <span>DANIEL OLUSODO</span>
+                            <span class="text-green-400">● ONLINE</span>
+                        </div>
+                        <div class="flex items-center justify-between text-gray-500 text-[11px]">
+                            <span>Ogbomoso / Lagos, NG</span>
+                            <span>GitHub: @Darnee297858</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Continuous Horizontal Glide Strip (Moves smoothly as page scrolls) -->
-    <div class="stream-wrap border-b border-white/10 bg-surface-900/70 py-3.5 overflow-hidden">
+    <!-- CONTINUOUS HORIZONTAL STACK STREAM -->
+    <div class="stream-wrap border-b border-white/10 bg-surface-900 py-3.5 overflow-hidden">
         <div id="horizontal-glide" class="stream-track text-xs font-mono-tech text-gray-400">
             <div class="flex items-center gap-8 pr-8">
-                <span>DRIOL // VAULT — Scope, Milestones &amp; Escrow</span>
-                <span class="text-gray-700">/</span>
-                <span>Next.js &amp; TypeScript</span>
-                <span class="text-gray-700">/</span>
-                <span>PostgreSQL • Prisma • pgvector</span>
-                <span class="text-gray-700">/</span>
-                <span>Stripe &amp; Paystack Flows</span>
-                <span class="text-gray-700">/</span>
-                <span>Embedded C/C++ • SolidWorks • Networks</span>
-                <span class="text-gray-700">/</span>
+                <span class="text-white">DRIOL // VAULT</span>
+                <span class="text-gray-700">•</span>
+                <span>Next.js App Router &amp; TypeScript</span>
+                <span class="text-gray-700">•</span>
+                <span>PostgreSQL + Prisma + pgvector</span>
+                <span class="text-gray-700">•</span>
+                <span>Stripe &amp; Paystack Escrow Webhooks</span>
+                <span class="text-gray-700">•</span>
+                <span>Model Context Protocol (MCP)</span>
+                <span class="text-gray-700">•</span>
+                <span>C / C++ • Embedded Systems • SolidWorks CAD</span>
+                <span class="text-gray-700">•</span>
             </div>
             <div class="flex items-center gap-8 pr-8" aria-hidden="true">
-                <span>DRIOL // VAULT — Scope, Milestones &amp; Escrow</span>
-                <span class="text-gray-700">/</span>
-                <span>Next.js &amp; TypeScript</span>
-                <span class="text-gray-700">/</span>
-                <span>PostgreSQL • Prisma • pgvector</span>
-                <span class="text-gray-700">/</span>
-                <span>Stripe &amp; Paystack Flows</span>
-                <span class="text-gray-700">/</span>
-                <span>Embedded C/C++ • SolidWorks • Networks</span>
-                <span class="text-gray-700">/</span>
+                <span class="text-white">DRIOL // VAULT</span>
+                <span class="text-gray-700">•</span>
+                <span>Next.js App Router &amp; TypeScript</span>
+                <span class="text-gray-700">•</span>
+                <span>PostgreSQL + Prisma + pgvector</span>
+                <span class="text-gray-700">•</span>
+                <span>Stripe &amp; Paystack Escrow Webhooks</span>
+                <span class="text-gray-700">•</span>
+                <span>Model Context Protocol (MCP)</span>
+                <span class="text-gray-700">•</span>
+                <span>C / C++ • Embedded Systems • SolidWorks CAD</span>
+                <span class="text-gray-700">•</span>
             </div>
         </div>
     </div>
 
-    <!-- Selected Work: Alternating Left/Right & Top/Bottom Entrances -->
+    <!-- 01. SELECTED WORK WITH ARCHITECTURE CASE-STUDY DRAWER -->
     <section id="work" class="py-20 md:py-24">
         <div class="max-w-6xl mx-auto px-6">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 motion-item from-top">
                 <div>
-                    <p class="font-mono-tech text-xs uppercase tracking-widest text-green-400 mb-2">Production Deployments</p>
-                    <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white">Selected Projects</h2>
+                    <p class="font-mono-tech text-xs uppercase tracking-widest text-green-400 mb-2">01 / Shipped Systems</p>
+                    <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white">Production Deployments</h2>
                 </div>
                 <p class="text-sm text-gray-400 max-w-md">
-                    Live applications deployed on Vercel with source repositories and interactive previews.
+                    Click <span class="text-white font-medium">Architecture</span> on any build to inspect data flow, trade-offs, and technical implementation.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- 1. DRIOL // VAULT -->
-                <article class="panel-card rounded-xl p-6 flex flex-col justify-between motion-item from-left">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="font-mono-tech text-xs text-green-400">01 / SCOPE &amp; ESCROW OS</span>
-                            <span class="font-mono-tech text-xs text-gray-500">driol-vault.vercel.app</span>
+            <!-- Featured Flagship Banner Card -->
+            <article class="spotlight-card rounded-xl p-6 md:p-8 mb-6 motion-item from-bottom border-green-500/25">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-8">
+                        <div class="flex flex-wrap items-center gap-3 mb-3 font-mono-tech text-xs">
+                            <span class="px-2.5 py-0.5 rounded bg-green-500/15 text-green-400 border border-green-500/30">FLAGSHIP SYSTEM</span>
+                            <span class="text-gray-400">driol-vault.vercel.app</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-2">DRIOL // VAULT</h3>
-                        <p class="text-sm text-gray-400 leading-relaxed mb-5">
-                            Client proposal, scope-creep guard, and milestone escrow workspace. Converts briefs into structured milestones, benchmarks pricing against past builds via pgvector, isolates extra requests into Change Orders, and connects sign-offs to USD/NGN billing.
+                        <h3 class="text-2xl md:text-3xl font-bold text-white mb-3">DRIOL // VAULT</h3>
+                        <p class="text-sm md:text-base text-gray-400 leading-relaxed mb-5">
+                            An AI-assisted scope architect, semantic pricing memory engine, and dual-currency (USD/NGN) milestone escrow workspace. Converts unstructured client briefs into gated milestones, queries past build embeddings via <code class="text-gray-200">pgvector</code> to flag under-scoped pricing, and isolates mid-project feature creep into paid Change Orders.
                         </p>
-                        <div class="flex flex-wrap gap-1.5 mb-6 font-mono-tech text-[11px] text-gray-300">
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Next.js</span>
+                        <div class="flex flex-wrap gap-2 font-mono-tech text-[11px] text-gray-300">
+                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Next.js 15</span>
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">TypeScript</span>
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Prisma &amp; pgvector</span>
+                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">PostgreSQL &amp; pgvector</span>
+                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Prisma ORM</span>
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Stripe &amp; Paystack</span>
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">MCP</span>
+                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">MCP Server</span>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono-tech">
-                        <div class="flex items-center gap-4">
-                            <a href="https://driol-vault.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live Site ↗</a>
-                            <a href="https://github.com/Darnee297858/Driol-Vault" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-white">GitHub ↗</a>
+                    <div class="lg:col-span-4 flex flex-col gap-2.5 font-mono-tech text-xs">
+                        <a href="https://driol-vault.vercel.app" target="_blank" rel="noreferrer" class="w-full py-3 px-4 rounded-md bg-green-500 hover:bg-green-400 text-black font-bold text-center transition">
+                            Launch Live Deployment ↗
+                        </a>
+                        <button onclick="openArchitecture('driol-vault')" class="w-full py-3 px-4 rounded-md border border-white/15 bg-surface-900 hover:border-green-500/50 text-white text-center transition">
+                            Inspect System Architecture
+                        </button>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <a href="https://github.com/Darnee297858/Driol-Vault" target="_blank" rel="noreferrer" class="py-2.5 px-3 rounded-md border border-white/10 bg-surface-950 hover:border-white/25 text-gray-300 text-center transition">
+                                GitHub Repo ↗
+                            </a>
+                            <button onclick="openPreview('DRIOL // VAULT', 'https://driol-vault.vercel.app')" class="py-2.5 px-3 rounded-md border border-white/10 bg-surface-950 hover:border-white/25 text-gray-300 text-center transition">
+                                Live Frame
+                            </button>
                         </div>
-                        <button onclick="openPreview('DRIOL // VAULT', 'https://driol-vault.vercel.app')" class="text-gray-400 hover:text-white">Preview</button>
                     </div>
-                </article>
+                </div>
+            </article>
 
-                <!-- 2. DRIOL // PULSE -->
-                <article class="panel-card rounded-xl p-6 flex flex-col justify-between motion-item from-right">
+            <!-- Remaining 5 Flagship Systems -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 02. DRIOL // PULSE -->
+                <article class="spotlight-card rounded-xl p-6 flex flex-col justify-between motion-item from-left">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="font-mono-tech text-xs text-gray-400">02 / TELEMETRY &amp; ANALYTICS</span>
-                            <span class="font-mono-tech text-xs text-gray-500">driol-pulse.vercel.app</span>
+                        <div class="flex items-center justify-between gap-2 mb-3 font-mono-tech text-xs">
+                            <span class="text-green-400">02 / TELEMETRY ENGINE</span>
+                            <span class="text-gray-500">driol-pulse.vercel.app</span>
                         </div>
                         <h3 class="text-xl font-bold text-white mb-2">DRIOL // PULSE</h3>
                         <p class="text-sm text-gray-400 leading-relaxed mb-5">
-                            Hardware telemetry and analytics interface with live stream visualization, thermal trend monitoring, and an interactive stress-testing sandbox for inspecting system behavior under load.
+                            Hardware telemetry and anomaly visualization dashboard featuring live metric streams, thermal drift tracking, and a load-simulation sandbox for testing system thresholds.
                         </p>
                         <div class="flex flex-wrap gap-1.5 mb-6 font-mono-tech text-[11px] text-gray-300">
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Next.js</span>
@@ -267,189 +344,294 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono-tech">
-                        <a href="https://driol-pulse.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live Site ↗</a>
-                        <button onclick="openPreview('DRIOL // PULSE', 'https://driol-pulse.vercel.app')" class="text-gray-400 hover:text-white">Preview</button>
+                        <div class="flex items-center gap-4">
+                            <a href="https://driol-pulse.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live ↗</a>
+                            <button onclick="openArchitecture('driol-pulse')" class="text-gray-300 hover:text-white">Architecture</button>
+                        </div>
+                        <button onclick="openPreview('DRIOL // PULSE', 'https://driol-pulse.vercel.app')" class="text-gray-500 hover:text-white">Frame</button>
                     </div>
                 </article>
 
-                <!-- 3. NAIJAGRID -->
-                <article class="panel-card rounded-xl p-6 flex flex-col justify-between motion-item from-left">
+                <!-- 03. NAIJAGRID -->
+                <article class="spotlight-card rounded-xl p-6 flex flex-col justify-between motion-item from-right">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="font-mono-tech text-xs text-gray-400">03 / UTILITY &amp; DIRECTORY</span>
-                            <span class="font-mono-tech text-xs text-gray-500">naijagrid.vercel.app</span>
+                        <div class="flex items-center justify-between gap-2 mb-3 font-mono-tech text-xs">
+                            <span class="text-gray-400">03 / CIVIC UTILITY</span>
+                            <span class="text-gray-500">naijagrid.vercel.app</span>
                         </div>
                         <h3 class="text-xl font-bold text-white mb-2">NaijaGrid</h3>
                         <p class="text-sm text-gray-400 leading-relaxed mb-5">
-                            Community power availability tracker paired with a searchable directory of local technicians (electricians, solar/inverter installers, and plumbers) built for practical local lookup.
+                            Community power-grid status monitor paired with a verified local technician directory (electricians, solar/inverter engineers, and plumbers) built for fast mobile lookup.
                         </p>
                         <div class="flex flex-wrap gap-1.5 mb-6 font-mono-tech text-[11px] text-gray-300">
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Next.js</span>
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Tailwind CSS</span>
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">State Sync</span>
+                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Directory Indexing</span>
                         </div>
                     </div>
                     <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono-tech">
-                        <a href="https://naijagrid.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live Site ↗</a>
-                        <button onclick="openPreview('NaijaGrid', 'https://naijagrid.vercel.app')" class="text-gray-400 hover:text-white">Preview</button>
+                        <div class="flex items-center gap-4">
+                            <a href="https://naijagrid.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live ↗</a>
+                            <button onclick="openArchitecture('naijagrid')" class="text-gray-300 hover:text-white">Architecture</button>
+                        </div>
+                        <button onclick="openPreview('NaijaGrid', 'https://naijagrid.vercel.app')" class="text-gray-500 hover:text-white">Frame</button>
                     </div>
                 </article>
 
-                <!-- 4. AETHER CLOUD -->
-                <article class="panel-card rounded-xl p-6 flex flex-col justify-between motion-item from-right">
+                <!-- 04. AETHER CLOUD -->
+                <article class="spotlight-card rounded-xl p-6 flex flex-col justify-between motion-item from-left">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="font-mono-tech text-xs text-gray-400">04 / CLOUD TOPOLOGY</span>
-                            <span class="font-mono-tech text-xs text-gray-500">aethercloud.vercel.app</span>
+                        <div class="flex items-center justify-between gap-2 mb-3 font-mono-tech text-xs">
+                            <span class="text-gray-400">04 / GRAPH &amp; TOPOLOGY</span>
+                            <span class="text-gray-500">aethercloud.vercel.app</span>
                         </div>
                         <h3 class="text-xl font-bold text-white mb-2">Aether Cloud</h3>
                         <p class="text-sm text-gray-400 leading-relaxed mb-5">
-                            Interactive cloud node and routing visualization exploring distributed clusters, event flow, and integrated Paystack payment verification workflows.
+                            Interactive distributed node topology simulator rendering serverless routing graphs, cluster latency states, and Paystack billing verification flows.
                         </p>
                         <div class="flex flex-wrap gap-1.5 mb-6 font-mono-tech text-[11px] text-gray-300">
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">React</span>
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">WebGL / Canvas</span>
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Paystack</span>
+                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Three.js / WebGL</span>
+                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Paystack SDK</span>
                         </div>
                     </div>
                     <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono-tech">
-                        <a href="https://aethercloud.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live Site ↗</a>
-                        <button onclick="openPreview('Aether Cloud', 'https://aethercloud.vercel.app')" class="text-gray-400 hover:text-white">Preview</button>
+                        <div class="flex items-center gap-4">
+                            <a href="https://aethercloud.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live ↗</a>
+                            <button onclick="openArchitecture('aether-cloud')" class="text-gray-300 hover:text-white">Architecture</button>
+                        </div>
+                        <button onclick="openPreview('Aether Cloud', 'https://aethercloud.vercel.app')" class="text-gray-500 hover:text-white">Frame</button>
                     </div>
                 </article>
 
-                <!-- 5. NEXUS LUXE STORE -->
-                <article class="panel-card rounded-xl p-6 flex flex-col justify-between motion-item from-left">
+                <!-- 05 & 06 Combined Cleanly -->
+                <article class="spotlight-card rounded-xl p-6 flex flex-col justify-between motion-item from-right">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="font-mono-tech text-xs text-gray-400">05 / COMMERCE UI</span>
-                            <span class="font-mono-tech text-xs text-gray-500">nexus-luxe-store-xi.vercel.app</span>
+                        <div class="flex items-center justify-between gap-2 mb-3 font-mono-tech text-xs">
+                            <span class="text-gray-400">05–06 / STATE &amp; COMMERCE</span>
+                            <span class="text-gray-500">React • Vite • State</span>
                         </div>
-                        <h3 class="text-xl font-bold text-white mb-2">Nexus Luxe Store</h3>
+                        <h3 class="text-xl font-bold text-white mb-2">Nexus Luxe &amp; NexusFlow</h3>
                         <p class="text-sm text-gray-400 leading-relaxed mb-5">
-                            Responsive storefront for hardware and tech accessories with live search, category filtering, slide-over cart state, and consistent dark UI surfaces.
+                            Two focused frontend state systems: <strong class="text-gray-200">Nexus Luxe Store</strong> (real-time catalog filtering and cart state) and <strong class="text-gray-200">NexusFlow Kanban</strong> (multi-column sprint workflow with persistent local state).
                         </p>
                         <div class="flex flex-wrap gap-1.5 mb-6 font-mono-tech text-[11px] text-gray-300">
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">React</span>
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Vite</span>
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Tailwind CSS</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono-tech">
-                        <a href="https://nexus-luxe-store-xi.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live Site ↗</a>
-                        <button onclick="openPreview('Nexus Luxe Store', 'https://nexus-luxe-store-xi.vercel.app')" class="text-gray-400 hover:text-white">Preview</button>
-                    </div>
-                </article>
-
-                <!-- 6. NEXUSFLOW KANBAN -->
-                <article class="panel-card rounded-xl p-6 flex flex-col justify-between motion-item from-right">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="font-mono-tech text-xs text-gray-400">06 / WORKFLOW BOARD</span>
-                            <span class="font-mono-tech text-xs text-gray-500">nexusflow-kanban.vercel.app</span>
-                        </div>
-                        <h3 class="text-xl font-bold text-white mb-2">NexusFlow Kanban</h3>
-                        <p class="text-sm text-gray-400 leading-relaxed mb-5">
-                            Task and sprint board supporting column transitions, priority tags, task creation modals, and persistent browser storage for everyday workflow tracking.
-                        </p>
-                        <div class="flex flex-wrap gap-1.5 mb-6 font-mono-tech text-[11px] text-gray-300">
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">React</span>
-                            <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">Vite</span>
                             <span class="px-2.5 py-1 rounded bg-surface-900 border border-white/10">LocalStorage</span>
                         </div>
                     </div>
                     <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono-tech">
-                        <a href="https://nexusflow-kanban.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Live Site ↗</a>
-                        <button onclick="openPreview('NexusFlow Kanban', 'https://nexusflow-kanban.vercel.app')" class="text-gray-400 hover:text-white">Preview</button>
+                        <div class="flex items-center gap-4">
+                            <a href="https://nexus-luxe-store-xi.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Store ↗</a>
+                            <a href="https://nexusflow-kanban.vercel.app" target="_blank" rel="noreferrer" class="text-green-400 hover:underline">Kanban ↗</a>
+                        </div>
+                        <button onclick="openArchitecture('nexus-suite')" class="text-gray-300 hover:text-white">Architecture</button>
                     </div>
                 </article>
             </div>
         </div>
     </section>
 
-    <!-- Stack & Capabilities: Top-to-Bottom Motion -->
-    <section id="capabilities" class="py-20 bg-surface-900/60 border-y border-white/10">
+    <!-- 02. INTERACTIVE ENGINEERING SANDBOX (LIVE CLIENT ENGINE) -->
+    <section id="sandbox" class="py-20 bg-surface-900/70 border-y border-white/10">
         <div class="max-w-6xl mx-auto px-6">
-            <div class="mb-12 motion-item from-top">
-                <p class="font-mono-tech text-xs uppercase tracking-widest text-green-400 mb-2">Technical Foundation</p>
-                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white">Stack &amp; Engineering Areas</h2>
+            <div class="mb-10 motion-item from-top">
+                <p class="font-mono-tech text-xs uppercase tracking-widest text-green-400 mb-2">02 / Interactive Engine</p>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white">Live Scope &amp; Escrow Estimator</h2>
+                <p class="text-sm text-gray-400 mt-2 max-w-2xl">
+                    A live client-side model inspired by <span class="text-white">DRIOL // VAULT</span>. Toggle deliverables and currency to inspect how scope complexity maps to milestone gating and risk buffers.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 motion-item from-bottom">
+                <div class="lg:col-span-7 spotlight-card rounded-xl p-6 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono-tech text-xs text-gray-400">SELECT SYSTEM MODULES</span>
+                        <div class="inline-flex rounded-md border border-white/10 bg-surface-950 p-0.5 font-mono-tech text-xs">
+                            <button id="curr-usd" onclick="setCurrency('USD')" class="px-2.5 py-1 rounded bg-green-500 text-black font-semibold">USD ($)</button>
+                            <button id="curr-ngn" onclick="setCurrency('NGN')" class="px-2.5 py-1 rounded text-gray-400 hover:text-white">NGN (₦)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm" id="module-toggles">
+                        <label class="flex items-start gap-3 p-3.5 rounded-lg bg-surface-950 border border-white/10 cursor-pointer hover:border-green-500/40 transition">
+                            <input type="checkbox" checked data-hours="35" data-risk="1" class="mt-1 accent-green-500" onchange="recalcScope()">
+                            <div>
+                                <span class="font-medium text-white block">Full-Stack Web App</span>
+                                <span class="text-xs text-gray-500 font-mono-tech">Next.js + Auth + DB (35h)</span>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3.5 rounded-lg bg-surface-950 border border-white/10 cursor-pointer hover:border-green-500/40 transition">
+                            <input type="checkbox" checked data-hours="22" data-risk="2" class="mt-1 accent-green-500" onchange="recalcScope()">
+                            <div>
+                                <span class="font-medium text-white block">Payment &amp; Escrow Webhooks</span>
+                                <span class="text-xs text-gray-500 font-mono-tech">Stripe / Paystack (22h)</span>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3.5 rounded-lg bg-surface-950 border border-white/10 cursor-pointer hover:border-green-500/40 transition">
+                            <input type="checkbox" data-hours="28" data-risk="3" class="mt-1 accent-green-500" onchange="recalcScope()">
+                            <div>
+                                <span class="font-medium text-white block">AI &amp; Vector Retrieval</span>
+                                <span class="text-xs text-gray-500 font-mono-tech">pgvector + Embeddings (28h)</span>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3.5 rounded-lg bg-surface-950 border border-white/10 cursor-pointer hover:border-green-500/40 transition">
+                            <input type="checkbox" data-hours="18" data-risk="1" class="mt-1 accent-green-500" onchange="recalcScope()">
+                            <div>
+                                <span class="font-medium text-white block">Realtime Telemetry UI</span>
+                                <span class="text-xs text-gray-500 font-mono-tech">Streams + Charts (18h)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 spotlight-card rounded-xl p-6 flex flex-col justify-between font-mono-tech">
+                    <div>
+                        <span class="text-xs text-gray-400 block mb-4">COMPUTED ESCROW SCHEDULE</span>
+                        <div class="flex items-baseline justify-between border-b border-white/10 pb-4 mb-4">
+                            <span class="text-xs text-gray-400">ESTIMATED QUOTE</span>
+                            <span id="sim-total" class="text-2xl md:text-3xl font-bold text-white">$2,850</span>
+                        </div>
+                        <div class="space-y-2.5 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Engineering Effort</span>
+                                <span id="sim-hours" class="text-white">57 hrs</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Scope Creep Risk</span>
+                                <span id="sim-risk" class="text-green-400">LOW (15% Buffer)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Gated Milestones</span>
+                                <span id="sim-milestones" class="text-white">3 Tranches (40% / 30% / 30%)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="https://driol-vault.vercel.app" target="_blank" rel="noreferrer" class="mt-6 block w-full py-2.5 text-center rounded-md border border-green-500/40 bg-green-500/10 text-green-400 hover:bg-green-500 hover:text-black font-semibold text-xs transition">
+                        Open Full Engine in DRIOL // VAULT ↗
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03. ARCHITECTURE NOTES & HARDWARE/SOFTWARE FOUNDATION -->
+    <section id="notes" class="py-20 md:py-24">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="mb-12 motion-item from-left">
+                <p class="font-mono-tech text-xs uppercase tracking-widest text-green-400 mb-2">03 / Engineering Notes</p>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white">How I Think About Systems</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="panel-card rounded-xl p-6 motion-item from-top">
-                    <h3 class="text-base font-bold text-white mb-3">Frontend &amp; Product UI</h3>
-                    <p class="text-sm text-gray-400 leading-relaxed mb-4">
-                        Component-driven interfaces focused on clear state handling, keyboard/modal ergonomics, and responsive layout structure.
+                <div class="spotlight-card rounded-xl p-6 motion-item from-top">
+                    <span class="font-mono-tech text-xs text-green-400 block mb-2">NOTE 01 • DATA &amp; AI</span>
+                    <h3 class="text-lg font-bold text-white mb-2">Grounding Estimates with pgvector</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Pure LLM estimates drift wildly. Storing historical scope breakdowns as embeddings in PostgreSQL lets new proposals retrieve closest-match builds before pricing is generated.
                     </p>
-                    <p class="font-mono-tech text-xs text-gray-300">Next.js • React • TypeScript • Tailwind CSS • HTML/CSS</p>
                 </div>
 
-                <div class="panel-card rounded-xl p-6 motion-item from-bottom" style="transition-delay: 90ms;">
-                    <h3 class="text-base font-bold text-white mb-3">Data, APIs &amp; Integrations</h3>
-                    <p class="text-sm text-gray-400 leading-relaxed mb-4">
-                        Relational modeling, vector search workflows, payment verification, and automated deployment pipelines.
+                <div class="spotlight-card rounded-xl p-6 motion-item from-bottom" style="transition-delay: 80ms;">
+                    <span class="font-mono-tech text-xs text-green-400 block mb-2">NOTE 02 • PAYMENTS</span>
+                    <h3 class="text-lg font-bold text-white mb-2">Idempotent Escrow State Machines</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        Handling both USD (Stripe) and NGN (Paystack) means normalizing webhook signatures, currency precision, and milestone release states so duplicate events never double-credit.
                     </p>
-                    <p class="font-mono-tech text-xs text-gray-300">PostgreSQL • Prisma • pgvector • Stripe • Paystack • Git • Vercel</p>
                 </div>
 
-                <div class="panel-card rounded-xl p-6 motion-item from-top" style="transition-delay: 180ms;">
-                    <h3 class="text-base font-bold text-white mb-3">Computer Engineering</h3>
-                    <p class="text-sm text-gray-400 leading-relaxed mb-4">
-                        Foundational systems training across low-level programming, digital/embedded hardware, networks, and mechanical CAD.
+                <div class="spotlight-card rounded-xl p-6 motion-item from-top" style="transition-delay: 160ms;">
+                    <span class="font-mono-tech text-xs text-green-400 block mb-2">NOTE 03 • HARDWARE</span>
+                    <h3 class="text-lg font-bold text-white mb-2">Computer Engineering Discipline</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">
+                        400L coursework in C/C++, embedded microcontrollers, operating systems, computer networks, and SolidWorks CAD reinforces memory awareness and deterministic system design.
                     </p>
-                    <p class="font-mono-tech text-xs text-gray-300">C • C++ • Python • Embedded &amp; Digital Logic • Networks • SolidWorks</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Background: Left/Right Split -->
-    <section id="background" class="py-20">
-        <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-            <div class="md:col-span-5 motion-item from-left">
-                <p class="font-mono-tech text-xs uppercase tracking-widest text-green-400 mb-2">Education &amp; Focus</p>
-                <h2 class="text-3xl font-bold tracking-tight text-white">400-Level Computer Engineering</h2>
-            </div>
-            <div class="md:col-span-7 space-y-4 text-gray-400 text-sm md:text-base leading-relaxed motion-item from-right">
-                <p>
-                    I am currently in my 400-level studying Computer Engineering, bridging software engineering workflows with hardware and systems fundamentals—including data structures, operating systems, computer networks, digital logic, embedded microcontrollers, and SolidWorks CAD.
-                </p>
-                <p>
-                    Outside coursework, I build and deploy web applications end-to-end, focusing on clean data models, clear user flows, and reliable production builds. I’m open to software engineering internships, junior full-stack roles, and technical collaborations.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact & Footer -->
+    <!-- 04. FOOTER & CONTACT -->
     <footer id="contact" class="py-16 bg-surface-900 border-t border-white/10">
         <div class="max-w-6xl mx-auto px-6">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-white/10 motion-item from-bottom">
                 <div>
-                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Get in touch</h2>
-                    <p class="text-sm text-gray-400">Available for engineering internships, full-stack roles, and project builds.</p>
+                    <p class="font-mono-tech text-xs text-green-400 mb-2">04 / CONTACT</p>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Let’s talk engineering.</h2>
+                    <p class="text-sm text-gray-400">Open to software engineering internships, full-stack roles, and technical collaborations.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="mailto:danielolusodo74@gmail.com" class="px-4 py-2.5 rounded-md bg-green-500 hover:bg-green-400 text-black font-semibold text-sm transition">
-                        Email Daniel
+                <div class="flex flex-wrap items-center gap-3 font-mono-tech text-xs">
+                    <a href="mailto:danielolusodo74@gmail.com" class="px-4 py-3 rounded-md bg-green-500 hover:bg-green-400 text-black font-bold transition">
+                        danielolusodo74@gmail.com
                     </a>
-                    <a href="https://www.linkedin.com/in/daniel-olusodo-148808436" target="_blank" rel="noreferrer" class="px-4 py-2.5 rounded-md border border-white/15 bg-surface-850 hover:border-white/30 text-sm text-gray-200 transition">
-                        LinkedIn
+                    <a href="https://www.linkedin.com/in/daniel-olusodo-148808436" target="_blank" rel="noreferrer" class="px-4 py-3 rounded-md border border-white/15 bg-surface-850 hover:border-white/30 text-gray-200 transition">
+                        LinkedIn ↗
                     </a>
-                    <a href="https://wa.me/2347063422998" target="_blank" rel="noreferrer" class="px-4 py-2.5 rounded-md border border-white/15 bg-surface-850 hover:border-white/30 text-sm text-gray-200 transition">
-                        WhatsApp
+                    <a href="https://github.com/Darnee297858" target="_blank" rel="noreferrer" class="px-4 py-3 rounded-md border border-white/15 bg-surface-850 hover:border-white/30 text-gray-200 transition">
+                        GitHub ↗
+                    </a>
+                    <a href="https://wa.me/2347063422998" target="_blank" rel="noreferrer" class="px-4 py-3 rounded-md border border-white/15 bg-surface-850 hover:border-white/30 text-gray-200 transition">
+                        WhatsApp ↗
                     </a>
                 </div>
             </div>
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-tech text-gray-500">
-                <span>© 2026 Daniel Olusodo</span>
-                <span>+234 706 342 2998 • +234 901 798 0684</span>
+                <span>© 2026 Daniel Olusodo • Lagos / Ogbomoso, Nigeria</span>
+                <span>Press <kbd class="px-1.5 py-0.5 bg-surface-800 rounded text-gray-300">Ctrl + K</kbd> anytime for quick actions</span>
             </div>
         </div>
     </footer>
 
-    <!-- Live Preview Modal -->
-    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm p-4 md:p-8 flex items-center justify-center">
+    <!-- ARCHITECTURE CASE-STUDY SLIDE-OVER DRAWER -->
+    <div id="arch-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeArchitecture()" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
+        <aside id="arch-drawer-panel" class="absolute top-0 right-0 bottom-0 w-full max-w-xl bg-surface-900 border-l border-white/15 p-6 md:p-8 overflow-y-auto flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+                    <span id="arch-tag" class="font-mono-tech text-xs text-green-400">SYSTEM ARCHITECTURE</span>
+                    <button onclick="closeArchitecture()" class="px-3 py-1 rounded bg-surface-800 hover:bg-surface-700 font-mono-tech text-xs text-gray-300">ESC / Close</button>
+                </div>
+                <h3 id="arch-title" class="text-2xl font-bold text-white mb-3">Project Title</h3>
+                <p id="arch-summary" class="text-sm text-gray-400 leading-relaxed mb-6"></p>
+
+                <div class="mb-6">
+                    <span class="font-mono-tech text-xs text-gray-400 block mb-2">DATA &amp; EXECUTION FLOW</span>
+                    <pre id="arch-diagram" class="p-4 rounded-lg bg-surface-950 border border-white/10 font-mono-tech text-xs text-green-400 overflow-x-auto leading-relaxed"></pre>
+                </div>
+
+                <div>
+                    <span class="font-mono-tech text-xs text-gray-400 block mb-3">KEY ENGINEERING DECISIONS</span>
+                    <ul id="arch-points" class="space-y-2.5 text-sm text-gray-300 list-disc pl-5"></ul>
+                </div>
+            </div>
+
+            <div class="pt-6 mt-8 border-t border-white/10 flex items-center gap-3 font-mono-tech text-xs">
+                <a id="arch-live" href="#" target="_blank" rel="noreferrer" class="flex-1 py-3 rounded-md bg-green-500 hover:bg-green-400 text-black font-bold text-center transition">
+                    Open Live App ↗
+                </a>
+                <button onclick="closeArchitecture()" class="px-4 py-3 rounded-md border border-white/15 bg-surface-850 text-gray-300">
+                    Done
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- COMMAND PALETTE (Ctrl+K / Cmd+K) -->
+    <div id="cmd-palette" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs p-4 pt-24 flex items-start justify-center">
+        <div class="w-full max-w-lg bg-surface-900 border border-white/15 rounded-xl overflow-hidden shadow-2xl">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center gap-3">
+                <i class="fa-solid fa-terminal text-green-400 text-xs"></i>
+                <input id="cmd-input" type="text" placeholder="Jump to project, open CV, copy email..." class="w-full bg-transparent text-sm text-white focus:outline-none font-mono-tech" oninput="filterCommands()">
+                <button onclick="closeCmdPalette()" class="text-xs font-mono-tech text-gray-500 hover:text-white">ESC</button>
+            </div>
+            <div id="cmd-list" class="max-h-72 overflow-y-auto divide-y divide-white/5 font-mono-tech text-xs"></div>
+        </div>
+    </div>
+
+    <!-- LIVE PREVIEW MODAL -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-xs p-4 md:p-8 flex items-center justify-center">
         <div class="w-full max-w-6xl h-[85vh] bg-surface-900 border border-white/15 rounded-xl overflow-hidden flex flex-col">
             <div class="px-4 py-3 bg-surface-950 border-b border-white/10 flex items-center justify-between">
                 <span id="preview-title" class="font-mono-tech text-xs text-green-400">Preview</span>
@@ -462,11 +644,11 @@
         </div>
     </div>
 
-    <!-- CV Modal -->
-    <div id="cv-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm p-4 md:p-8 flex items-center justify-center">
+    <!-- CV MODAL -->
+    <div id="cv-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-xs p-4 md:p-8 flex items-center justify-center">
         <div class="w-full max-w-4xl h-[85vh] bg-surface-900 border border-white/15 rounded-xl overflow-hidden flex flex-col">
             <div class="px-4 py-3 bg-surface-950 border-b border-white/10 flex items-center justify-between">
-                <span class="font-mono-tech text-xs text-green-400">cv.pdf</span>
+                <span class="font-mono-tech text-xs text-green-400">Daniel_Olusodo_CV.pdf</span>
                 <div class="flex items-center gap-3">
                     <a href="cv.pdf" download class="px-3 py-1 rounded bg-green-500 text-black font-semibold text-xs">Download PDF</a>
                     <button onclick="closeCvModal()" class="px-3 py-1 rounded bg-surface-800 hover:bg-surface-700 text-xs text-gray-200">Close</button>
@@ -477,59 +659,225 @@
     </div>
 
     <script>
+        // 1. Cursor spotlight tracking on cards
+        document.querySelectorAll(".spotlight-card").forEach((card) => {
+            card.addEventListener("mousemove", (e) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty("--card-x", `${e.clientX - rect.left}px`);
+                card.style.setProperty("--card-y", `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // 2. Scroll progress, horizontal rail coupling & drift
         const meter = document.getElementById("scroll-meter");
         const horizontalGlide = document.getElementById("horizontal-glide");
         const driftEls = document.querySelectorAll("[data-scroll-drift]");
-        const motionEls = document.querySelectorAll(".motion-item");
 
         function updateScrollDynamics() {
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
             const progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
-
-            if (meter) {
-                meter.style.transform = `scaleX(${progress})`;
-            }
-
-            // Subtle scroll-linked horizontal shift layered with the marquee
-            if (horizontalGlide) {
-                const extraShift = -(window.scrollY * 0.14);
-                horizontalGlide.style.marginLeft = `${extraShift}px`;
-            }
-
+            if (meter) meter.style.transform = `scaleX(${progress})`;
+            if (horizontalGlide) horizontalGlide.style.marginLeft = `${-(window.scrollY * 0.14)}px`;
             driftEls.forEach((el) => {
                 const factor = parseFloat(el.getAttribute("data-scroll-drift")) || 0;
-                const offset = window.scrollY * factor;
-                el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+                el.style.transform = `translate3d(0, ${(window.scrollY * factor).toFixed(1)}px, 0)`;
             });
         }
-
         window.addEventListener("scroll", updateScrollDynamics, { passive: true });
         updateScrollDynamics();
 
+        // 3. Directional entrance observer
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                const el = entry.target;
                 if (entry.isIntersecting) {
-                    el.classList.add("is-in");
-                    el.classList.remove("is-exited-up");
-                } else {
-                    // If element is above the viewport, gently ease it back slightly
-                    const rect = entry.boundingClientRect;
-                    if (rect.top < 0 && el.classList.contains("is-in")) {
-                        el.classList.add("is-exited-up");
-                    }
+                    entry.target.classList.add("is-in");
+                    observer.unobserve(entry.target);
                 }
             });
-        }, {
-            threshold: 0.12,
-            rootMargin: "0px 0px -40px 0px"
+        }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+
+        document.querySelectorAll(".motion-item").forEach((el) => {
+            if (!el.classList.contains("is-in")) observer.observe(el);
         });
 
-        motionEls.forEach((el) => {
-            if (!el.classList.contains("is-in")) {
-                observer.observe(el);
+        // 4. Interactive Scope & Escrow Simulator
+        let activeCurrency = "USD";
+        function setCurrency(curr) {
+            activeCurrency = curr;
+            const usdBtn = document.getElementById("curr-usd");
+            const ngnBtn = document.getElementById("curr-ngn");
+            if (curr === "USD") {
+                usdBtn.className = "px-2.5 py-1 rounded bg-green-500 text-black font-semibold";
+                ngnBtn.className = "px-2.5 py-1 rounded text-gray-400 hover:text-white";
+            } else {
+                ngnBtn.className = "px-2.5 py-1 rounded bg-green-500 text-black font-semibold";
+                usdBtn.className = "px-2.5 py-1 rounded text-gray-400 hover:text-white";
             }
-        });
+            recalcScope();
+        }
+
+        function recalcScope() {
+            const checks = document.querySelectorAll("#module-toggles input[type='checkbox']");
+            let hours = 0;
+            let riskScore = 0;
+            checks.forEach((cb) => {
+                if (cb.checked) {
+                    hours += parseInt(cb.dataset.hours, 10);
+                    riskScore += parseInt(cb.dataset.risk, 10);
+                }
+            });
+            const usdTotal = hours * 50;
+            const ngnTotal = usdTotal * 1550;
+            document.getElementById("sim-total").textContent =
+                activeCurrency === "USD" ? `$${usdTotal.toLocaleString()}` : `₦${ngnTotal.toLocaleString()}`;
+            document.getElementById("sim-hours").textContent = `${hours} hrs`;
+
+            const riskEl = document.getElementById("sim-risk");
+            if (riskScore <= 3) {
+                riskEl.textContent = "LOW (15% Buffer)";
+                riskEl.className = "text-green-400";
+            } else if (riskScore <= 5) {
+                riskEl.textContent = "MODERATE (22% Buffer)";
+                riskEl.className = "text-amber-400";
+            } else {
+                riskEl.textContent = "HIGH (30% Buffer + Change Guard)";
+                riskEl.className = "text-rose-400";
+            }
+            document.getElementById("sim-milestones").textContent =
+                hours > 65 ? "4 Tranches (30% / 25% / 25% / 20%)" : "3 Tranches (40% / 30% / 30%)";
+        }
+
+        // 5. Architecture Case-Study Drawer
+        const ARCH_DATA = {
+            "driol-vault": {
+                tag: "ARCHITECTURE // DRIOL // VAULT",
+                title: "DRIOL // VAULT — Scope & Escrow OS",
+                summary: "Designed to eliminate scope creep and ambiguous milestone approvals for freelance engineers and product studios.",
+                diagram: `[Client Brief] -> [AI Scope Parser] -> [pgvector Similarity Lookup]\n                                              |\n[USD/NGN Escrow] <- [Client Sign-Off] <- [Gated Milestones + Change Orders]`,
+                points: [
+                    "Semantic pricing memory backed by PostgreSQL + pgvector retrieves historical builds to benchmark effort.",
+                    "Out-of-scope additions are isolated into separate Change Orders rather than silently inflating active milestones.",
+                    "Dual-currency billing engine reconciles Stripe (USD) and Paystack (NGN) payment states with milestone release gates."
+                ],
+                live: "https://driol-vault.vercel.app"
+            },
+            "driol-pulse": {
+                tag: "ARCHITECTURE // DRIOL // PULSE",
+                title: "DRIOL // PULSE — Telemetry & Load Sandbox",
+                summary: "Real-time hardware/node telemetry interface built for inspecting thermal drift and stress scenarios.",
+                diagram: `[Telemetry Stream] -> [Ring Buffer State] -> [Recharts Viewport]\n                                                  |\n                       [Stress Sandbox Controls] -+`,
+                points: [
+                    "Bounded client-side ring buffers keep high-frequency chart updates smooth without unbounded memory growth.",
+                    "Interactive stress parameters let operators test thermal and load thresholds directly in the browser."
+                ],
+                live: "https://driol-pulse.vercel.app"
+            },
+            "naijagrid": {
+                tag: "ARCHITECTURE // NAIJAGRID",
+                title: "NaijaGrid — Utility & Artisan Index",
+                summary: "Local grid availability tracker and vetted technician lookup designed for fast mobile access.",
+                diagram: `[Area Feed] -> [Normalized Status Store] -> [Filterable Grid + Artisan Index]`,
+                points: [
+                    "Structured trade categories (electrical, solar/inverter, plumbing) for low-friction lookup.",
+                    "Lightweight Next.js + Tailwind payload optimized for variable mobile network conditions."
+                ],
+                live: "https://naijagrid.vercel.app"
+            },
+            "aether-cloud": {
+                tag: "ARCHITECTURE // AETHER CLOUD",
+                title: "Aether Cloud — Topology & Billing Viewport",
+                summary: "Interactive cloud cluster topology simulator paired with Paystack verification flows.",
+                diagram: `[Node Graph Model] -> [WebGL / Canvas Renderer] -> [Route & Latency Inspector]`,
+                points: [
+                    "Decoupled graph state from WebGL render loop so node mutations stay responsive.",
+                    "Integrated Paystack SDK checkout flow for simulated infrastructure provisioning."
+                ],
+                live: "https://aethercloud.vercel.app"
+            },
+            "nexus-suite": {
+                tag: "ARCHITECTURE // NEXUS UI SUITE",
+                title: "Nexus Luxe Store & NexusFlow Kanban",
+                summary: "Focused frontend state architectures exploring multi-facet product filtering and persistent Kanban boards.",
+                diagram: `[User Action] -> [Deterministic Reducer / State] -> [LocalStorage Sync]`,
+                points: [
+                    "Zero-latency client filtering across categories, search queries, and priority tags.",
+                    "Clean persistence layer in LocalStorage with predictable state hydration."
+                ],
+                live: "https://nexusflow-kanban.vercel.app"
+            }
+        };
+
+        function openArchitecture(key) {
+            const data = ARCH_DATA[key];
+            if (!data) return;
+            document.getElementById("arch-tag").textContent = data.tag;
+            document.getElementById("arch-title").textContent = data.title;
+            document.getElementById("arch-summary").textContent = data.summary;
+            document.getElementById("arch-diagram").textContent = data.diagram;
+            document.getElementById("arch-live").href = data.live;
+            const ul = document.getElementById("arch-points");
+            ul.innerHTML = data.points.map((p) => `<li>${p}</li>`).join("");
+
+            const drawer = document.getElementById("arch-drawer");
+            drawer.classList.remove("hidden");
+            requestAnimationFrame(() => drawer.classList.add("open"));
+        }
+
+        function closeArchitecture() {
+            const drawer = document.getElementById("arch-drawer");
+            drawer.classList.remove("open");
+            setTimeout(() => drawer.classList.add("hidden"), 300);
+        }
+
+        // 6. Command Palette (Ctrl+K / Cmd+K)
+        const COMMANDS = [
+            { label: "Open DRIOL // VAULT (Live)", hint: "driol-vault.vercel.app", action: () => window.open("https://driol-vault.vercel.app", "_blank") },
+            { label: "Inspect DRIOL // VAULT Architecture", hint: "Case Study", action: () => openArchitecture("driol-vault") },
+            { label: "Open DRIOL // PULSE (Live)", hint: "driol-pulse.vercel.app", action: () => window.open("https://driol-pulse.vercel.app", "_blank") },
+            { label: "Open Resume CV (PDF)", hint: "cv.pdf", action: () => openCvModal() },
+            { label: "Jump to Interactive Scope Sandbox", hint: "#sandbox", action: () => document.getElementById("sandbox").scrollIntoView({ behavior: "smooth" }) },
+            { label: "Copy Email Address", hint: "danielolusodo74@gmail.com", action: () => copyEmail() },
+            { label: "Open GitHub Profile", hint: "@Darnee297858", action: () => window.open("https://github.com/Darnee297858", "_blank") }
+        ];
+
+        function openCmdPalette() {
+            const modal = document.getElementById("cmd-palette");
+            const input = document.getElementById("cmd-input");
+            modal.classList.remove("hidden");
+            input.value = "";
+            filterCommands();
+            setTimeout(() => input.focus(), 20);
+        }
+
+        function closeCmdPalette() {
+            document.getElementById("cmd-palette").classList.add("hidden");
+        }
+
+        function filterCommands() {
+            const q = document.getElementById("cmd-input").value.toLowerCase();
+            const list = document.getElementById("cmd-list");
+            const matches = COMMANDS.filter((c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+            list.innerHTML = matches.map((c, i) => `
+                <button onclick="runCommand(${COMMANDS.indexOf(c)})" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-surface-800 text-gray-200 transition">
+                    <span>${c.label}</span>
+                    <span class="text-gray-500 text-[11px]">${c.hint}</span>
+                </button>
+            `).join("") || `<div class="px-4 py-4 text-gray-500">No matching commands</div>`;
+        }
+
+        function runCommand(idx) {
+            closeCmdPalette();
+            if (COMMANDS[idx]) COMMANDS[idx].action();
+        }
+
+        function copyEmail(btn) {
+            navigator.clipboard?.writeText("danielolusodo74@gmail.com");
+            if (btn) {
+                const orig = btn.textContent;
+                btn.textContent = "Copied!";
+                setTimeout(() => (btn.textContent = orig), 1600);
+            }
+        }
 
         function openPreview(title, url) {
             document.getElementById("preview-title").textContent = title;
@@ -537,22 +885,24 @@
             document.getElementById("preview-frame").src = url;
             document.getElementById("preview-modal").classList.remove("hidden");
         }
-
         function closePreview() {
             document.getElementById("preview-frame").src = "";
             document.getElementById("preview-modal").classList.add("hidden");
         }
-
         function openCvModal() {
             document.getElementById("cv-modal").classList.remove("hidden");
         }
-
         function closeCvModal() {
             document.getElementById("cv-modal").classList.add("hidden");
         }
 
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                openCmdPalette();
+            } else if (e.key === "Escape") {
+                closeArchitecture();
+                closeCmdPalette();
                 closePreview();
                 closeCvModal();
             }
